@@ -1,0 +1,106 @@
+diff --git a/src/misc.cpp b/src/misc.cpp
+index 8639ba62..0f32d4c4 100644
+--- a/src/misc.cpp
++++ b/src/misc.cpp
+@@ -15,6 +15,7 @@
+   You should have received a copy of the GNU General Public License
+   along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
++// Modified for Meridian 1.0 on 2027-01-01. See MERIDIAN.md for the change log.
+ 
+ #include "misc.h"
+ 
+@@ -140,7 +141,7 @@ class Logger {
+ //      Stockfish version
+ std::string engine_version_info() {
+     std::stringstream ss;
+-    ss << "Stockfish " << version << std::setfill('0');
++    ss << "Meridian 1.0 (Stockfish fork) " << version << std::setfill('0');
+ 
+     if constexpr (version == "dev")
+     {
+@@ -176,7 +177,7 @@ std::string engine_version_info() {
+ 
+ std::string engine_info(bool to_uci) {
+     return engine_version_info() + (to_uci ? "\nid author " : " by ")
+-         + "the Stockfish developers (see AUTHORS file)";
++         + "the Stockfish developers (see AUTHORS) with local Meridian modifications";
+ }
+ 
+ 
+diff --git a/src/nnue/nnue_accumulator.cpp b/src/nnue/nnue_accumulator.cpp
+index 160c45b5..4b82b659 100644
+--- a/src/nnue/nnue_accumulator.cpp
++++ b/src/nnue/nnue_accumulator.cpp
+@@ -15,6 +15,7 @@
+   You should have received a copy of the GNU General Public License
+   along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
++// Modified for Meridian 1.0 on 2027-01-01. See MERIDIAN.md for the change log.
+ 
+ #include "nnue_accumulator.h"
+ 
+@@ -512,6 +513,10 @@ sf_never_inline void update_accumulator(const i16* from, i16* to, RowLists& list
+     for (; j < Dimensions; increment_index(j))
+         update_tile<false>(j, from, to, rows, signs, count, offset);
+ #else
++    #if defined(__APPLE__) && defined(USE_NEON_DOTPROD) && defined(__clang__)
++    // Fix the tile displacement at compile time and keep row scans compact.
++        #pragma clang loop unroll(full)
++    #endif
+     for (IndexType j = 0; j < Dimensions; increment_index(j))
+     {
+         Tile acc = load_tile(j, from);
+diff --git a/src/nnue/nnz_helper.h b/src/nnue/nnz_helper.h
+index bb5d309d..7a16dfe8 100644
+--- a/src/nnue/nnz_helper.h
++++ b/src/nnue/nnz_helper.h
+@@ -15,6 +15,7 @@
+   You should have received a copy of the GNU General Public License
+   along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
++// Modified for Meridian 1.0 on 2027-01-01. See MERIDIAN.md for the change log.
+ 
+ #ifndef NNZ_HELPER_H_INCLUDED
+ #define NNZ_HELPER_H_INCLUDED
+@@ -123,16 +124,15 @@ struct NNZInfo {
+             using namespace SIMD;
+ 
+         #ifdef USE_NEON
+-            alignas(16) static constexpr u16 Mask8[8] = {1, 16, 2, 32, 4, 64, 8, 128};
++            alignas(16) static constexpr u16 Mask8[8] = {1, 2, 4, 8, 16, 32, 64, 128};
+ 
+             uint32x4_t n1 = vreinterpretq_u32_s16(neurons1);
+             uint32x4_t n2 = vreinterpretq_u32_s16(neurons2);
+ 
+-            const uint32x4_t t1 = vtstq_u32(n1, n1);
+-            const uint32x4_t t2 = vtstq_u32(n2, n2);
+-
+-            const uint16x8_t packed =
+-              vtrn1q_u16(vreinterpretq_u16_u32(t1), vreinterpretq_u16_u32(t2));
++            // Fold each four-byte group into a 16-bit lane before the
++            // zero test. Pairwise max is zero iff both halves were zero.
++            const auto halves = vpmaxq_u16(vreinterpretq_u16_u32(n1), vreinterpretq_u16_u32(n2));
++            const uint16x8_t packed = vtstq_u16(halves, halves);
+             const uint16x8_t bits = vandq_u16(packed, vld1q_u16(Mask8));
+ 
+             *out++ = vaddvq_u16(bits);
+diff --git a/MERIDIAN.md b/MERIDIAN.md
+new file mode 100644
+index 0000000..4ac85a9
+--- /dev/null
++++ b/MERIDIAN.md
+@@ -0,0 +1,13 @@
++# Meridian 1.0
++
++This local Stockfish fork was modified on 1 January 2027. It uses the upstream NNUE, book-free UCI interface, and GPL version 3 or later. The original authors and license are in AUTHORS and Copying.txt.
++
++Parent [Stockfish 69c51ed57190ebea7076a33e1caa447cf8fcb9bf](https://github.com/official-stockfish/Stockfish/commit/69c51ed57190ebea7076a33e1caa447cf8fcb9bf). The exact patch is ../Meridian.patch. The archive ../stockfish.bundle retains the original Git history.
++
++## Local changes
++
++- `nnzpair` — Use pairwise maximum before the NEON nonzero comparison.
++- `tiled` — Explicitly unroll the outer tile loop to fix the tile offset at compile time.
++- The UCI identity distinguishes this fork from official Stockfish. The upstream source headers, authors and licensing are retained.
++
++Use `../../build.sh meridian` from this directory to rebuild the tested patch from the parent and bundled network. See ../../BUILD.md for manual instructions.
