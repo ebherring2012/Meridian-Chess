@@ -1,0 +1,467 @@
+diff --git a/src/engine.cpp b/src/engine.cpp
+--- a/src/engine.cpp
++++ b/src/engine.cpp
+@@ -15,6 +15,7 @@
+   You should have received a copy of the GNU General Public License
+   along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
++// Modified on 2027-01-01 for Meridian 1.0 Web, a single-worker Blunder Club port.
+ 
+ #include "engine.h"
+ 
+@@ -48,7 +49,7 @@
+ 
+ namespace NN = Eval::NNUE;
+ 
+-int MaxThreads = std::max(1024, 4 * int(get_hardware_concurrency()));
++int MaxThreads = 1;
+ 
+ // The default configuration will attempt to group L3 domains up to 32 threads.
+ // This size was found to be a good balance between the Elo gain of increased
+@@ -91,7 +92,7 @@
+       }));
+ 
+     options.add(  //
+-      "Hash", Option(16, 1, MaxHashMB, [this](const Option& o) {
++      "Hash", Option(32, 1, 64, [this](const Option& o) {
+           if (dirty || tt.size() != usize(o))
+               set_tt_size(o);
+           return std::nullopt;
+@@ -305,38 +306,11 @@
+ }
+ 
+ LazyNumaReplicatedSystemWide<NN::Network> Engine::load_default_network() {
+-    // The embedded network is determined by the executable, which the shared memory
+-    // is specific to. So the network is shared under its name and the engine version
+-    // instead of under a hash of its content. That allows loading it straight into the
+-    // shared memory, and not loading it at all if another process shares it already.
+-    if (NN::Network::has_embedded())
+-    {
+-        usize id = hash_string(EvalFileDefaultName);
+-
+-        // Another build at the same path may store the network differently, and its version can
+-        // have the same name.
+-        hash_combine(id, hash_string(engine_version_info()));
+-        hash_combine(id, NN::Network::get_layout_hash());
+-
+-#if defined(ARCH)
+-        // A universal binary holds several architectures, which store the network differently.
+-        hash_combine(id, hash_string(stringify(ARCH)));
+-#endif
+-
+-        LazyNumaReplicatedSystemWide<NN::Network> embedded(numaContext, id, [](NN::Network& net) {
+-            NN::EvalFile file;
+-            net.load_internal(file);
+-            return file.current.has_value();
+-        });
+-
+-        if (embedded.has_value())
+-        {
+-            networkFile.current = networkFile.defaultName;
+-            return embedded;
+-        }
+-    }
+-
+-    return {numaContext, get_default_network()};
++    // Decode directly into the single private network to avoid a second copy.
++    return {numaContext, 0, [this](NN::Network& net) {
++        net.load(binaryDirectory, std::filesystem::path{}, networkFile);
++        return networkFile.current.has_value();
++    }};
+ }
+ 
+ LargePagePtr<Eval::NNUE::Network> Engine::get_default_network() {
+diff --git a/src/main.cpp b/src/main.cpp
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -15,6 +15,7 @@
+   You should have received a copy of the GNU General Public License
+   along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
++// Modified on 2027-01-01 for Meridian 1.0 Web, a single-worker Blunder Club port.
+ 
+ #include <iostream>
+ #include <memory>
+@@ -26,31 +27,18 @@
+ 
+ using namespace Stockfish;
+ 
+-#ifdef UNIVERSAL_BINARY
+-namespace Stockfish {
+-
+-int main(int argc, char* argv[]);  // silence 'no previous declaration'
+-
+-__attribute__((used)) // keep main alive
+-#endif
+-
+-int main(int argc, char* argv[]) {
+-    std::cout << engine_info() << std::endl;
+-
+-    auto cli = CommandLine(argc, argv);
+-    auto uci = std::make_unique<UCIEngine>(std::move(cli));
+-
+-    Tune::init(uci->engine_options());
+-
+-    uci->loop();
+-
+-    return 0;
++namespace {
++std::unique_ptr<UCIEngine> webEngine;
+ }
+ 
+-#ifdef UNIVERSAL_BINARY
+-}  // namespace Stockfish
++extern "C" void meridian_init() {
++    static char name[] = "meridian";
++    static char* argv[] = { name, nullptr };
++    webEngine = std::make_unique<UCIEngine>(CommandLine(1, argv));
++    Tune::init(webEngine->engine_options());
++}
+ 
+-    #ifdef UNIVERSAL_NEEDS_MAIN_SHIM
+-int main(int argc, char* argv[]) { return Stockfish::main(argc, argv); }
+-    #endif
+-#endif
++extern "C" void meridian_uci(const char* input) {
++    if (webEngine && input)
++        webEngine->command(input);
++}
+diff --git a/src/misc.cpp b/src/misc.cpp
+--- a/src/misc.cpp
++++ b/src/misc.cpp
+@@ -15,6 +15,7 @@
+   You should have received a copy of the GNU General Public License
+   along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
++// Modified on 2027-01-01 for Meridian 1.0 Web, a single-worker Blunder Club port.
+ // Modified for Meridian 1.0 on 2027-01-01. See MERIDIAN.md for the change log.
+ 
+ #include "misc.h"
+@@ -141,7 +142,7 @@
+ //      Stockfish version
+ std::string engine_version_info() {
+     std::stringstream ss;
+-    ss << "Meridian 1.0 (Stockfish fork) " << version << std::setfill('0');
++    ss << "Meridian 1.0 Web (Stockfish fork) " << version << std::setfill('0');
+ 
+     if constexpr (version == "dev")
+     {
+diff --git a/src/nnue/nnue_accumulator.cpp b/src/nnue/nnue_accumulator.cpp
+--- a/src/nnue/nnue_accumulator.cpp
++++ b/src/nnue/nnue_accumulator.cpp
+@@ -15,6 +15,7 @@
+   You should have received a copy of the GNU General Public License
+   along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
++// Modified on 2027-01-01 for Meridian 1.0 Web, a single-worker Blunder Club port.
+ // Modified for Meridian 1.0 on 2027-01-01. See MERIDIAN.md for the change log.
+ 
+ #include "nnue_accumulator.h"
+@@ -513,7 +514,7 @@
+     for (; j < Dimensions; increment_index(j))
+         update_tile<false>(j, from, to, rows, signs, count, offset);
+ #else
+-    #if defined(__APPLE__) && defined(USE_NEON_DOTPROD) && defined(__clang__)
++    #if defined(__wasm_simd128__) || (defined(__APPLE__) && defined(USE_NEON_DOTPROD) && defined(__clang__))
+     // Fix the tile displacement at compile time and keep row scans compact.
+         #pragma clang loop unroll(full)
+     #endif
+diff --git a/src/nnue/nnz_helper.h b/src/nnue/nnz_helper.h
+--- a/src/nnue/nnz_helper.h
++++ b/src/nnue/nnz_helper.h
+@@ -15,6 +15,7 @@
+   You should have received a copy of the GNU General Public License
+   along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
++// Modified on 2027-01-01 for Meridian 1.0 Web, a single-worker Blunder Club port.
+ // Modified for Meridian 1.0 on 2027-01-01. See MERIDIAN.md for the change log.
+ 
+ #ifndef NNZ_HELPER_H_INCLUDED
+@@ -137,9 +138,12 @@
+ 
+             *out++ = vaddvq_u16(bits);
+         #elif defined(__wasm__)
+-            __m128i packed = _mm_packus_epi32(neurons1, neurons2);
+-            packed         = _mm_packs_epi16(packed, packed);
+-            *out++         = ~_mm_movemask_epi8(_mm_cmpeq_epi8(packed, _mm_setzero_si128()));
++            // Four active bytes per group. Pack the zero-test masks of two
++            // vectors into eight lanes and extract one sign bit per group.
++            const auto zero = wasm_i32x4_splat(0);
++            const auto groups = wasm_i16x8_narrow_i32x4(
++              wasm_i32x4_ne(neurons1, zero), wasm_i32x4_ne(neurons2, zero));
++            *out++ = static_cast<u8>(wasm_i16x8_bitmask(groups));
+         #else
+             auto m1 = vec_nnz(neurons1);
+             auto m2 = vec_nnz(neurons2);
+diff --git a/src/numa.h b/src/numa.h
+--- a/src/numa.h
++++ b/src/numa.h
+@@ -15,6 +15,7 @@
+   You should have received a copy of the GNU General Public License
+   along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
++// Modified on 2027-01-01 for Meridian 1.0 Web, a single-worker Blunder Club port.
+ 
+ #ifndef NUMA_H_INCLUDED
+ #define NUMA_H_INCLUDED
+@@ -78,16 +79,7 @@
+ using NumaIndex = usize;
+ 
+ inline CpuIndex get_hardware_concurrency() {
+-    CpuIndex concurrency = std::thread::hardware_concurrency();
+-
+-    // Get all processors across all processor groups on windows, since
+-    // hardware_concurrency() only returns the number of processors in
+-    // the first group, because only these are available to std::thread.
+-#ifdef _WIN64
+-    concurrency = std::max<CpuIndex>(concurrency, GetActiveProcessorCount(ALL_PROCESSOR_GROUPS));
+-#endif
+-
+-    return concurrency;
++    return 1;
+ }
+ 
+ inline const CpuIndex SYSTEM_THREADS_NB = std::max<CpuIndex>(1, get_hardware_concurrency());
+@@ -939,18 +931,8 @@
+ 
+     template<typename FuncT>
+     void execute_on_numa_node(NumaIndex n, FuncT&& f) const {
+-        NativeThread th = create_native_thread(NativeThreadOptions{}, [this, &f, n]() {
+-            bind_current_thread_to_numa_node(n);
+-            std::forward<FuncT>(f)();
+-        });
+-
+-        if (!th.joinable())
+-        {
+-            std::cerr << "Failed to execute function on NUMA node\n";
+-            std::exit(EXIT_FAILURE);
+-        }
+-
+-        th.join();
++        (void)n;
++        std::forward<FuncT>(f)();
+     }
+ 
+     std::vector<std::set<CpuIndex>> nodes;
+diff --git a/src/thread.cpp b/src/thread.cpp
+--- a/src/thread.cpp
++++ b/src/thread.cpp
+@@ -15,6 +15,7 @@
+   You should have received a copy of the GNU General Public License
+   along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
++// Modified on 2027-01-01 for Meridian 1.0 Web, a single-worker Blunder Club port.
+ 
+ #include "thread.h"
+ 
+@@ -43,8 +44,7 @@
+ 
+ namespace Stockfish {
+ 
+-// Constructor launches the thread and waits until it goes to sleep
+-// in idle_loop(). Note that 'searching' and 'exit' should be already set.
++// One Web Worker per engine. Search and maintenance jobs run serially.
+ Thread::Thread(Search::SharedState&                   sharedState,
+                std::unique_ptr<Search::SearchManager> sm,
+                usize                                  n,
+@@ -53,18 +53,7 @@
+                OptionalThreadToNumaNodeBinder         binder) :
+     idx(n),
+     idxInNuma(numaN),
+-    totalNuma(totalNumaCount),
+-    stdThread(
+-      create_native_thread(NativeThreadOptions{}.setLargeStack(true), &Thread::idle_loop, this)) {
+-
+-    if (!stdThread.joinable())
+-    {
+-        std::cerr << "Failed to create search thread\n";
+-        std::exit(EXIT_FAILURE);
+-    }
+-
+-    wait_for_search_finished();
+-
++    totalNuma(totalNumaCount) {
+     run_custom_job([this, &binder, &sharedState, &sm, n]() {
+         // Use the binder to [maybe] bind the threads to a NUMA node before doing
+         // the Worker allocation. Ideally we would also allocate the SearchManager
+@@ -78,16 +67,7 @@
+ }
+ 
+ 
+-// Destructor wakes up the thread in idle_loop() and waits
+-// for its termination. Thread should be already waiting.
+-Thread::~Thread() {
+-
+-    assert(!searching);
+-
+-    exit = true;
+-    start_searching();
+-    stdThread.join();
+-}
++Thread::~Thread() = default;
+ 
+ // Wakes up the thread that will start the search
+ void Thread::start_searching() {
+@@ -101,49 +81,11 @@
+     run_custom_job([this]() { worker->clear(); });
+ }
+ 
+-// Blocks on the condition variable until the thread has finished searching
+-void Thread::wait_for_search_finished() {
+-
+-    std::unique_lock<std::mutex> lk(mutex);
+-    cv.wait(lk, [&] { return !searching; });
+-}
+-
+-// Launching a function in the thread
+-void Thread::run_custom_job(std::function<void()> f) {
+-    {
+-        std::unique_lock<std::mutex> lk(mutex);
+-        cv.wait(lk, [&] { return !searching; });
+-        jobFunc   = std::move(f);
+-        searching = true;
+-    }
+-    cv.notify_one();
+-}
++// A job completes before the next UCI message can run.
++void Thread::wait_for_search_finished() {}
++void Thread::run_custom_job(std::function<void()> f) { f(); }
+ 
+ void Thread::ensure_network_replicated() { worker->ensure_network_replicated(); }
+-
+-// Thread gets parked here, blocked on the condition variable
+-// when the thread has no work to do.
+-
+-void Thread::idle_loop() {
+-    while (true)
+-    {
+-        std::unique_lock<std::mutex> lk(mutex);
+-        searching = false;
+-        cv.notify_one();  // Wake up anyone waiting for search finished
+-        cv.wait(lk, [&] { return searching; });
+-
+-        if (exit)
+-            return;
+-
+-        std::function<void()> job = std::move(jobFunc);
+-        jobFunc                   = nullptr;
+-
+-        lk.unlock();
+-
+-        if (job)
+-            job();
+-    }
+-}
+ 
+ Search::SearchManager* ThreadPool::main_manager() { return main_thread()->worker->main_manager(); }
+ 
+diff --git a/src/thread.h b/src/thread.h
+--- a/src/thread.h
++++ b/src/thread.h
+@@ -15,6 +15,7 @@
+   You should have received a copy of the GNU General Public License
+   along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
++// Modified on 2027-01-01 for Meridian 1.0 Web, a single-worker Blunder Club port.
+ 
+ #ifndef THREAD_H_INCLUDED
+ #define THREAD_H_INCLUDED
+@@ -65,11 +66,7 @@
+     NumaIndex         numaId;
+ };
+ 
+-// Abstraction of a thread. It contains a pointer to the worker and a native thread.
+-// After construction, the native thread is started with idle_loop()
+-// waiting for a signal to start searching.
+-// When the signal is received, the thread starts searching and when
+-// the search is finished, it goes back to idle_loop() waiting for a new signal.
++// Single search worker for the browser build.
+ class Thread {
+    public:
+     Thread(Search::SharedState&,
+@@ -80,7 +77,6 @@
+            OptionalThreadToNumaNodeBinder);
+     virtual ~Thread();
+ 
+-    void idle_loop();
+     void start_searching();
+     void clear_worker();
+     void run_custom_job(std::function<void()> f);
+@@ -96,14 +92,9 @@
+     usize id() const { return idx; }
+ 
+     LargePagePtr<Search::Worker> worker;
+-    std::function<void()>        jobFunc;
+ 
+    private:
+-    std::mutex                mutex;
+-    std::condition_variable   cv;
+-    usize                     idx, idxInNuma, totalNuma;
+-    bool                      exit = false, searching = true;  // Set before starting std::thread
+-    NativeThread              stdThread;
++    usize idx, idxInNuma, totalNuma;
+     NumaReplicatedAccessToken numaAccessToken;
+ };
+ 
+diff --git a/src/uci.cpp b/src/uci.cpp
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -15,6 +15,7 @@
+   You should have received a copy of the GNU General Public License
+   along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
++// Modified on 2027-01-01 for Meridian 1.0 Web, a single-worker Blunder Club port.
+ 
+ #include "uci.h"
+ 
+@@ -88,19 +89,8 @@
+     engine.set_on_verify_network([](const auto& s) { print_info_string(s); });
+ }
+ 
+-void UCIEngine::loop() {
+-    set_console_utf8();
+-    std::string token, cmd;
+-
+-    for (int i = 1; i < cli.argc; ++i)
+-        cmd += std::string(cli.argv[i]) + " ";
+-
+-    do
+-    {
+-        if (cli.argc == 1
+-            && !getline(std::cin, cmd))  // Wait for an input or an end-of-file (EOF) indication
+-            cmd = "quit";
+-
++void UCIEngine::command(const std::string& cmd) {
++        std::string token;
+         currentCmd = cmd;
+         std::istringstream is(cmd);
+ 
+@@ -184,7 +174,7 @@
+             sync_cout << "Unknown command: '" << cmd << "'. Type help for more information."
+                       << sync_endl;
+ 
+-    } while (token != "quit" && cli.argc <= 1);  // The command-line arguments are one-shot
++
+ }
+ 
+ Search::LimitsType UCIEngine::parse_limits(std::istream& is) {
+diff --git a/src/uci.h b/src/uci.h
+--- a/src/uci.h
++++ b/src/uci.h
+@@ -15,6 +15,7 @@
+   You should have received a copy of the GNU General Public License
+   along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
++// Modified on 2027-01-01 for Meridian 1.0 Web, a single-worker Blunder Club port.
+ 
+ #ifndef UCI_H_INCLUDED
+ #define UCI_H_INCLUDED
+@@ -42,7 +43,7 @@
+    public:
+     UCIEngine(CommandLine cli);
+ 
+-    void loop();
++    void command(const std::string& cmd);
+ 
+     static int         to_cp(Value v, const Position& pos);
+     static std::string format_score(const Score& s);
