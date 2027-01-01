@@ -1,0 +1,17 @@
+Meridian 1.0  /  Blunder Club  /  1 January 2027
+
+Extract the entire ZIP and open Meridian.html in an up-to-date desktop browser.
+Keep the assets and source folders next to that file. You can disconnect from
+the internet. The first game loads 138 MB of neural weights from this folder.
+
+Play White immediately or select New game to switch sides and set the search
+time. Click a piece and its destination, drag it, or use the arrow keys and
+Enter. Press Escape to clear a selection. Save PGN before closing the page.
+
+The engine is a Stockfish fork under GNU GPL version 3 or later. The source
+folder contains authors, COPYING terms, third-party notices, C++ source,
+the web patch and build scripts. See source/web/README.md for build details.
+The board uses Blunder Club artwork and chess.js 1.4.0 under BSD-2-Clause.
+
+Play online at https://blunderclub.devs.li/meridian
+Project and match evidence at https://github.com/ebherring2012/Meridian-Chess

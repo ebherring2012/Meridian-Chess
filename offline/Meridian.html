@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1420">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'wasm-unsafe-eval'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Meridian • Blunder Club</title>
+<link rel="icon" href="assets/club.svg">
+<link rel="stylesheet" href="assets/board.css">
+<script defer src="assets/chess.js"></script>
+<script defer src="assets/engine.js"></script>
+<script defer src="assets/board.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><img width="33" height="33" alt="" src="assets/club.svg"> Blunder Club</div>
+  <div class="mode"><span></span> Offline play</div>
+</header>
+<main>
+  <section class="table" aria-label="Chess game">
+    <div class="player" id="top"></div>
+    <div id="board" aria-label="Chessboard. Move with the arrow keys and press Enter to select a square." role="group"></div>
+    <div class="player" id="bottom"></div>
+  </section>
+  <section class="panel">
+    <div class="eyebrow">Blunder Club <span>/</span> Engine 1.0</div>
+    <h1>Meridian</h1>
+    <div class="match">
+      <div class="notice">
+        <div id="status" aria-live="polite">Loading the engine…</div>
+        <div id="detail">Opening the local files.</div>
+        <div class="progress" id="progress"><i></i></div>
+        <button id="retry" class="action" hidden>Retry</button>
+      </div>
+      <div class="ledger">
+        <div class="sectionTitle"><span>Moves</span><button class="text" id="save" disabled>
+          <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Save PGN</button></div>
+        <div id="moves" aria-label="Move list" tabindex="0"></div>
+      </div>
+      <div class="actions">
+        <button class="muted" id="undo" disabled><svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M3 11h11q7 0 7 8"/></svg>Take back</button>
+        <button class="muted" id="flip"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 14-3l2 3m0-6v6h-6m6 4a8 8 0 0 1-14 3l-2-3m0 6v-6h6"/></svg>Flip board</button>
+      </div>
+    </div>
+    <button id="new" class="action"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> New game</button>
+    <p class="foot">Stockfish fork · One local worker · <a href="source/Copying.txt" target="_blank" rel="noopener">GPLv3+</a></p>
+  </section>
+</main>
+<dialog id="setup" aria-labelledby="setup-title">
+  <h2 id="setup-title">New game</h2>
+  <fieldset id="side"><legend>Play as</legend>
+    <label><input type="radio" name="color" value="w" checked><span>White</span></label>
+    <label><input type="radio" name="color" value="r"><span>Random</span></label>
+    <label><input type="radio" name="color" value="b"><span>Black</span></label>
+  </fieldset>
+  <label class="selector" for="time">Meridian’s time per move</label>
+  <select id="time">
+    <option value="250">250 milliseconds</option><option value="1000" selected>1 second</option>
+    <option value="3000">3 seconds</option><option value="10000">10 seconds</option>
+    <option value="30000">30 seconds</option>
+  </select>
+  <p id="warning">Starting a new game replaces this one. Save a PGN first if you want a copy.</p>
+  <div class="actions"><button id="cancel" class="muted">Cancel</button><button id="start" class="action">Start game</button></div>
+</dialog>
+<dialog id="promotion" aria-labelledby="promote-title"><h2 id="promote-title">Promote to</h2><div id="choices"></div><button class="muted" id="keep">Cancel</button></dialog>
+<noscript>Open this page with JavaScript enabled in a desktop browser to play offline.</noscript>
+</body>
+</html>
