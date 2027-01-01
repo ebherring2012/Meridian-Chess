@@ -1,0 +1,64 @@
+{
+  "status": "PASS",
+  "manifest_sha256": "876d6e9fac6de84721e4eb26f03382455099f3989e00f644082b2a02bc1a23ac",
+  "games": 1880,
+  "complete": true,
+  "pair_count": 940,
+  "unique_opening_boards_across_pools": 14000,
+  "console_wdl": [
+    516,
+    1092,
+    272
+  ],
+  "score": 0.5648936170212766,
+  "prespecified_bootstrap_95": [
+    0.5550531914893617,
+    0.5747340425531915
+  ],
+  "crosscheck_full_resampling_distribution_95": [
+    0.5550531914893617,
+    0.574468085106383
+  ],
+  "verified_legal_plies": 229426,
+  "distinct_attempts": 1,
+  "historical_code_differences": [],
+  "decisions": {
+    "status": "PASS",
+    "match": "final",
+    "exact_final_reasons": true,
+    "games": 1880,
+    "complete": true,
+    "checks": {
+      "win_threshold": 786,
+      "board_positions": 229426,
+      "draw_threshold": 595,
+      "ordinary_draw": 497,
+      "checkmate": 2
+    },
+    "mixed_sign_resignations": [],
+    "note": "The runner checks the magnitude of the preceding scores and the sign of the last mover. Mixed signs, if any, are listed for review. No result is changed."
+  },
+  "sensitivity": {
+    "resamples_each": 20000,
+    "pairs": 940,
+    "blocks": 94,
+    "block_size": 10,
+    "composition": {
+      "UHO_Lichess_4852_v1.epd": 6,
+      "UHO_4060_v4.epd": 2,
+      "8moves_v3.pgn": 2
+    },
+    "within_book_seed": 6830102,
+    "within_book_95": [
+      0.5555851063829788,
+      0.574468085106383
+    ],
+    "block_seed": 6830103,
+    "ten_pair_blocks_95": [
+      0.5545212765957447,
+      0.575
+    ],
+    "note": "Descriptive checks of fixed book counts and neighboring opening pairs. The main interval resamples single pairs."
+  },
+  "notes": "Reconstructed from raw PGNs and UCI events, checked against the console game by game. Convolution is a numerical check only. The seeded interval governs the report."
+}

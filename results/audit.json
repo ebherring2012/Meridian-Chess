@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "verified_games": 1880,
+  "complete": true,
+  "summary": {
+    "configs_checked": 1,
+    "starts": 1880,
+    "legal_plies": 229426,
+    "finishes": 1880
+  },
+  "aborted_slots": [],
+  "reported_tablebase_hits": {
+    "SF19": 90428455,
+    "Meridian": 121160901
+  },
+  "python_chess": "1.11.2",
+  "clock_rule": "base + increment at start, then minus elapsed + increment after each move",
+  "lowest_before_next_increment_ms": {
+    "SF19": 34,
+    "Meridian": 37
+  },
+  "maximum_recorded_latency": {
+    "either_ms": 7
+  },
+  "mean_summed_think_time_seconds": 29.41192021276596,
+  "first_40_plies_medians": {
+    "SF19": {
+      "depth": 19.0,
+      "nps": 1277847.5,
+      "time_ms": 212.5,
+      "nodes": 284416.0
+    },
+    "Meridian": {
+      "depth": 19.0,
+      "nps": 1548509.0,
+      "time_ms": 202.0,
+      "nodes": 328680.5
+    }
+  }
+}

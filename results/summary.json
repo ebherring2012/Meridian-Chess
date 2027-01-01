@@ -1,0 +1,110 @@
+{
+  "match": "final",
+  "engine": "Meridian",
+  "opponent": "SF19",
+  "planned_games": 1880,
+  "complete": true,
+  "games": 1880,
+  "wins": 516,
+  "draws": 1092,
+  "losses": 272,
+  "points": 1062.0,
+  "score": 0.5648936170212766,
+  "complete_pairs": 940,
+  "pair_halfpoint_counts_0_to_4": [
+    1,
+    77,
+    542,
+    317,
+    3
+  ],
+  "non_tied_pairs": 398,
+  "unpaired_openings": [],
+  "paired_score": 0.5648936170212766,
+  "pair_bootstrap_95": [
+    0.5550531914893617,
+    0.5747340425531915
+  ],
+  "bootstrap_resamples": 50000,
+  "bootstrap_seed": 6830101,
+  "pair_standard_error": 0.00495447396998329,
+  "flags": [],
+  "points_leader": "Meridian",
+  "clears_numerical_threshold": true,
+  "by_candidate_color": {
+    "white": {
+      "games": 940,
+      "wins": 379,
+      "draws": 486,
+      "losses": 75,
+      "points": 622.0,
+      "score": 0.6617021276595745
+    },
+    "black": {
+      "games": 940,
+      "wins": 137,
+      "draws": 606,
+      "losses": 197,
+      "points": 440.0,
+      "score": 0.46808510638297873
+    }
+  },
+  "by_book": {
+    "UHO_Lichess_4852_v1.epd": {
+      "games": 1128,
+      "wins": 373,
+      "draws": 566,
+      "losses": 189,
+      "points": 656.0,
+      "score": 0.5815602836879432
+    },
+    "8moves_v3.pgn": {
+      "games": 376,
+      "wins": 17,
+      "draws": 354,
+      "losses": 5,
+      "points": 194.0,
+      "score": 0.5159574468085106
+    },
+    "UHO_4060_v4.epd": {
+      "games": 376,
+      "wins": 126,
+      "draws": 172,
+      "losses": 78,
+      "points": 212.0,
+      "score": 0.5638297872340425
+    }
+  },
+  "terminations": {
+    "adjudication": 1381,
+    "normal": 499
+  },
+  "reasons": {
+    "Draw by adjudication": 595,
+    "Black wins by adjudication": 211,
+    "White wins by adjudication": 575,
+    "Draw by 3-fold repetition": 290,
+    "Draw by insufficient mating material": 192,
+    "Draw by stalemate": 15,
+    "White mates": 1,
+    "Black mates": 1
+  },
+  "forfeits": {
+    "Meridian": {
+      "time_forfeit": 0,
+      "illegal_move": 0,
+      "disconnect": 0,
+      "stall": 0
+    },
+    "SF19": {
+      "time_forfeit": 0,
+      "illegal_move": 0,
+      "disconnect": 0,
+      "stall": 0
+    }
+  },
+  "aborted_infrastructure_slots": [],
+  "missing_events": [],
+  "attempt_wall_seconds": 13898.338829791,
+  "attempts": 1
+}

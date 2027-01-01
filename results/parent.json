@@ -1,0 +1,110 @@
+{
+  "match": "local",
+  "engine": "Meridian",
+  "opponent": "Dev",
+  "planned_games": 1120,
+  "complete": true,
+  "games": 1120,
+  "wins": 230,
+  "draws": 656,
+  "losses": 234,
+  "points": 558.0,
+  "score": 0.4982142857142857,
+  "complete_pairs": 560,
+  "pair_halfpoint_counts_0_to_4": [
+    2,
+    104,
+    351,
+    102,
+    1
+  ],
+  "non_tied_pairs": 209,
+  "unpaired_openings": [],
+  "paired_score": 0.4982142857142857,
+  "pair_bootstrap_95": [
+    0.48526785714285714,
+    0.5116071428571428
+  ],
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 6830101,
+  "pair_standard_error": 0.006596899630573603,
+  "flags": [
+    "development data only"
+  ],
+  "points_leader": "Dev",
+  "clears_numerical_threshold": false,
+  "by_candidate_color": {
+    "white": {
+      "games": 560,
+      "wins": 162,
+      "draws": 330,
+      "losses": 68,
+      "points": 327.0,
+      "score": 0.5839285714285715
+    },
+    "black": {
+      "games": 560,
+      "wins": 68,
+      "draws": 326,
+      "losses": 166,
+      "points": 231.0,
+      "score": 0.4125
+    }
+  },
+  "by_book": {
+    "UHO_Lichess_4852_v1.epd": {
+      "games": 672,
+      "wins": 166,
+      "draws": 338,
+      "losses": 168,
+      "points": 335.0,
+      "score": 0.49851190476190477
+    },
+    "UHO_4060_v4.epd": {
+      "games": 224,
+      "wins": 54,
+      "draws": 113,
+      "losses": 57,
+      "points": 110.5,
+      "score": 0.49330357142857145
+    },
+    "8moves_v3.pgn": {
+      "games": 224,
+      "wins": 10,
+      "draws": 205,
+      "losses": 9,
+      "points": 112.5,
+      "score": 0.5022321428571429
+    }
+  },
+  "terminations": {
+    "adjudication": 769,
+    "normal": 351
+  },
+  "reasons": {
+    "Draw by adjudication": 305,
+    "White wins by adjudication": 328,
+    "Draw by insufficient mating material": 125,
+    "Draw by stalemate": 16,
+    "Draw by 3-fold repetition": 210,
+    "Black wins by adjudication": 136
+  },
+  "forfeits": {
+    "Meridian": {
+      "time_forfeit": 0,
+      "illegal_move": 0,
+      "disconnect": 0,
+      "stall": 0
+    },
+    "Dev": {
+      "time_forfeit": 0,
+      "illegal_move": 0,
+      "disconnect": 0,
+      "stall": 0
+    }
+  },
+  "aborted_infrastructure_slots": [],
+  "missing_events": [],
+  "attempt_wall_seconds": 1837.104575458,
+  "attempts": 1
+}

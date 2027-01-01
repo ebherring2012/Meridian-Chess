@@ -1,0 +1,97 @@
+{
+  "id": "final",
+  "independent": true,
+  "frozen_utc": "2027-01-01T09:15:54.864623+00:00",
+  "until": "2027-01-01T13:22:00Z",
+  "pool": "heldout",
+  "pool_start": 1,
+  "opening_seed": 20270101,
+  "seed": 20270101,
+  "pairs": 940,
+  "book": "openings/final.epd",
+  "book_sha256": "435dce2eac82374a86acc3565f5fae8db8f497f98ea2b12f65a4ee7f400c966a",
+  "engines": [
+    {
+      "name": "Meridian",
+      "path": "bin/meridian",
+      "sha256": "d8b52a134161a99a2efaba958e87d0eaa04c38e8ba62ced0079bd199f6bc7fc0"
+    },
+    {
+      "name": "SF19",
+      "path": "bin/stockfish-19",
+      "sha256": "f497a50bb8286a690cb3103239abbe4887a551eb24b1331a21283f185587e8da"
+    }
+  ],
+  "runner": {
+    "path": "bin/fastchess",
+    "sha256": "188a0be01994a14f8765aefd12952c8efe4666520195e6e926912970aad7c806",
+    "version": "1.8.3-alpha d7b47e8"
+  },
+  "concurrency": 4,
+  "tc": "10+0.1",
+  "timemargin_ms": 0,
+  "options": {
+    "Threads": "1",
+    "Hash": "32",
+    "Ponder": "false",
+    "MultiPV": "1",
+    "UCI_LimitStrength": "false",
+    "Skill Level": "20",
+    "Move Overhead": "10",
+    "UCI_Chess960": "false",
+    "nodestime": "0",
+    "SyzygyPath": "syzygy:syzygy6",
+    "Syzygy50MoveRule": "true"
+  },
+  "rules": {
+    "variant": "standard",
+    "order": "sequential",
+    "games_per_opening": 2,
+    "swap": true,
+    "tablebases": "Both engines use the same 145 WDL and 145 DTZ files through five pieces. No runner tablebase adjudication. Both also use WDL and DTZ for KPPPvKP, KPPvKPP, KQPvKPP, KRPvKPP, KRPPvKR, KRPvKRP.",
+    "clocks": "equal Fischer increment",
+    "evaluation": "each embedded default NNUE",
+    "draw": [
+      "movenumber=40",
+      "movecount=10",
+      "score=15"
+    ],
+    "resign": [
+      "movecount=4",
+      "score=650",
+      "twosided=true"
+    ],
+    "maxmoves": null,
+    "scoring": "Engine A perspective, (W + 0.5 D) / N. All engine forfeits count. No score-based stops.",
+    "interruption": "Preserve completed games, retry only missing opening/color slots after infrastructure interruption. Retain all attempt logs."
+  },
+  "statistics": {
+    "resamples": 50000,
+    "seed": 6830101,
+    "interval": "95% equal-tail percentile, IID draws with replacement of entire completed opening pairs; no individual-game resampling.",
+    "evidence": "Only for full prespecified validation, >=500 pairs, >=100 non-tied pairs, nondegenerate 95% interval entirely above 0.5, no unresolved integrity concerns."
+  },
+  "notes": "Applied manifest/selection.md at 2027-01-01T09:15:53.313561+00:00. The 120-game pilot at 10+0.1 and concurrency four took 891.991802 seconds or 7.433265 seconds per game. With 14766.686439 seconds to the 13:22 UTC runner cutoff, floor to complete batches of 10 pairs after reserving 780 seconds. Frozen sample of 940 pairs. Projected 13974.5 seconds. The game budget uses no scores. The match has no score-based stop.",
+  "tablebase_lock": {
+    "path": "manifest/syzygy/files.json",
+    "sha256": "7a1bb0915783da9bf740922bf365e07ac7ab24b45d0503f1648e652c2f724a92"
+  },
+  "six_lock": {
+    "path": "manifest/syzygy/six.json",
+    "sha256": "7bfc5824de8f5200915d3625a08b6566ca454834938dd8c446f708bb116ed730"
+  },
+  "protocol_code": {
+    "tools/freeze.py": "14909f8cd801e762304284746d170224dbd7a6ce15b76cad3830c8a37b1381c7",
+    "tools/match.py": "b543a5512c9c7982513ee648bd7645fabc5c2eacb376b34219291cdf30824e77",
+    "tools/score.py": "81912a5de6c8b627daa263356a392d874dd11b791dcfe8d515ef224a87d54a15",
+    "tools/audit.py": "ba57a343f6115ee33476a00ce74cec00b3fce80835c05fc4f6273aab956aa646",
+    "tools/verify.py": "d94263e93b00ea75e53e22e4e24b29bddded735922ae68348e522c2acf40582c",
+    "tools/outcomes.py": "020dc26483b78bcd2b13ea77a671c8e3b7d3a07541d8d3c380fed29380fa9216",
+    "tools/sensitivity.py": "edee203791fd607c7546ea3cf832a9d82619bc979c6ff083580b4d42f1b1a844",
+    "tools/local_python.sh": "7bd95b49e0ba178fcb2e48a8042ccf3550b911e20d59666a1d9b1118bcf90b82",
+    "manifest/selection.md": "a17f7bf69458b68124f86e4b52c60c666d8a826aa6199ff81663dd55f5d8720f",
+    "openings/pools.json": "91f0c0e745e082d435feb73ddfca12b66da1a08edaa3d400bf0ce97f6b123bd0",
+    "openings/heldout.csv": "ce9af20b873c46b8d1c03fd218af88a5c25e33e97b24bf852a2752c36f306882",
+    "openings/heldout.epd": "6b78fda1284abe6576a70f4c6e2982d9201f4374cc247d8885f145f6ffc0312e"
+  }
+}
